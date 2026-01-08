@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Customer Behavior Analysis Dashboard - View insights and predictions">
+    <title>Dashboard | Customer Behavior Prediction</title>
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/style.css">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="animated-bg"></div>
+    
+    <!-- Main Container -->
+    <div class="container-fluid">
+        <!-- Header -->
+        <header class="text-center mt-4 mb-4 fade-in">
+            <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem;">
+                <i class="fas fa-chart-pie" style="color: var(--primary);"></i>
+                Customer Insights Dashboard
+            </h1>
+            <p style="color: var(--light-dark);">AI-Powered Customer Behavior Analysis</p>
+        </header>
+        
+        <!-- Loading State -->
+        <div id="loadingState" class="text-center" style="padding: 4rem 0;">
+            <div class="spinner spinner-lg" style="margin: 0 auto 1.5rem;"></div>
+            <h2>Loading Dashboard...</h2>
+            <p style="color: var(--light-dark);">Fetching your analysis results</p>
+        </div>
+        
+        <!-- Dashboard Content (Hidden initially) -->
+        <div id="dashboardContent" class="hidden">
+            <!-- Summary Stats -->
+            <section class="stats-grid slide-up">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalCustomers">0</div>
+                    <div class="stat-label">
+                        <i class="fas fa-users"></i> Total Customers
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-value" id="numSegments">0</div>
+                    <div class="stat-label">
+                        <i class="fas fa-layer-group"></i> Customer Segments
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-value" id="highValuePct">0%</div>
+                    <div class="stat-label">
+                        <i class="fas fa-star"></i> High-Value Customers
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-value" id="atRiskPct">0%</div>
+                    <div class="stat-label">
+                        <i class="fas fa-exclamation-triangle"></i> At-Risk Customers
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Charts Section -->
+            <section style="margin-top: 2rem;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(500px, 1fr)); gap: 2rem;">
+                    <!-- Cluster Scatter Plot -->
+                    <div class="card slide-up">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-project-diagram"></i>
+                                Customer Segmentation
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="clusterChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Segment Distribution -->
+                    <div class="card slide-up">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-chart-pie"></i>
+                                Segment Distribution
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="segmentChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Purchase Probability -->
+                    <div class="card slide-up">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-shopping-cart"></i>
+                                Purchase Likelihood
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="purchaseChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Churn Risk -->
+                    <div class="card slide-up">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-user-slash"></i>
+                                Churn Risk Analysis
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="churnChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Model Performance -->
+            <section style="margin-top: 2rem;">
+                <div class="card slide-up">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <i class="fas fa-trophy"></i>
+                            Model Performance Metrics
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+                            <!-- Purchase Model -->
+                            <div>
+                                <h4 style="margin-bottom: 1rem; color: var(--success);">
+                                    <i class="fas fa-shopping-cart"></i>
+                                    Purchase Prediction Model
+                                </h4>
+                                <div id="purchaseModelMetrics">
+                                    <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                                        <span>Best Model:</span>
+                                        <strong id="purchaseBestModel">-</strong>
+                                    </div>
+                                    <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                                        <span>Accuracy:</span>
+                                        <strong id="purchaseAccuracy">-</strong>
+                                    </div>
+                                    <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                                        <span>Precision:</span>
+                                        <strong id="purchasePrecision">-</strong>
+                                    </div>
+                                    <div style="display: flex; justify-content: space-between; padding: 0.5rem 0;">
+                                        <span>F1-Score:</span>
+                                        <strong id="purchaseF1">-</strong>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Churn Model -->
+                            <div>
+                                <h4 style="margin-bottom: 1rem; color: var(--danger);">
+                                    <i class="fas fa-user-slash"></i>
+                                    Churn Prediction Model
+                                </h4>
+                                <div id="churnModelMetrics">
+                                    <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                                        <span>Best Model:</span>
+                                        <strong id="churnBestModel">-</strong>
+                                    </div>
+                                    <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                                        <span>Accuracy:</span>
+                                        <strong id="churnAccuracy">-</strong>
+                                    </div>
+                                    <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                                        <span>Precision:</span>
+                                        <strong id="churnPrecision">-</strong>
+                                    </div>
+                                    <div style="display: flex; justify-content: space-between; padding: 0.5rem 0;">
+                                        <span>F1-Score:</span>
+                                        <strong id="churnF1">-</strong>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Clustering Quality -->
+                            <div>
+                                <h4 style="margin-bottom: 1rem; color: var(--primary);">
+                                    <i class="fas fa-layer-group"></i>
+                                    Clustering Quality
+                                </h4>
+                                <div id="clusteringMetrics">
+                                    <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                                        <span>Silhouette Score:</span>
+                                        <strong id="silhouetteScore">-</strong>
+                                    </div>
+                                    <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                                        <span>Davies-Bouldin:</span>
+                                        <strong id="daviesBouldin">-</strong>
+                                    </div>
+                                    <div style="display: flex; justify-content: space-between; padding: 0.5rem 0;">
+                                        <span>Number of Clusters:</span>
+                                        <strong id="numClusters">-</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Actions -->
+            <section style="margin-top: 2rem; margin-bottom: 3rem; text-center;">
+                <a href="index.html" class="btn btn-primary btn-lg">
+                    <i class="fas fa-upload"></i>
+                    Analyze New Data
+                </a>
+            </section>
+        </div>
+    </div>
+    
+    <!-- JavaScript -->
+    <script src="js/dashboard.js"></script>
+    <script src="js/charts.js"></script>
+</body>
+</html>
